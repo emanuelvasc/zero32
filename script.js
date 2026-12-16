@@ -1,17 +1,19 @@
 /* ==========================================================================
    ZERO32 — script.js
    Aplicação independente em JavaScript puro: rotas por hash, catálogo,
-   sacola (localStorage), pedidos locais e formulários.
+   sacola (localStorage), pedidos locais, formulários e efeitos visuais.
    ========================================================================== */
 
 /* ------------------------------------------------------------------ dados */
 
 const LOGO_URL =
   "https://media.base44.com/images/public/user_6b1705c23a0eefa5e783354e/c3d1967a2f3778d135c2ac3093abf893_image.png";
-const STORE_PHOTO_URL =
-  "https://media.base44.com/images/public/user_6b1705c23a0eefa5e783354e/1bd85de743f60a397691a0a404d610cd_image.png";
-const EDITORIAL_IMAGE =
-  "https://media.base44.com/images/public/6b203f3e9dad1ccfc27c18c9/cdae9bf54f302d6309310fdf12d06092_generated_83bff45c.png";
+
+/* Página SOBRE usa a foto interna (araras) */
+const STORE_PHOTO_URL = "images/interior.jpg";
+
+/* Início (Manifesto) usa a foto da fachada */
+const EDITORIAL_IMAGE = "images/fachada.jpg";
 
 const STORE = {
   name: "ZERO32",
@@ -22,6 +24,7 @@ const STORE = {
   cep: "36880-073",
   phone: "(32) 99865-3667",
   whatsapp: "5532998653667",
+  pixKey: "pix@zero32.com.br",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Rua+Doutor+Ant%C3%B4nio+Canedo%2C+20%2C+Centro%2C+Muria%C3%A9+-+MG",
   mapsEmbed:
@@ -43,8 +46,8 @@ const HERO_SLIDES = [
     eyebrow: "Coleção 32",
     title: "Sua identidade, seu estilo.",
     subtitle: "Descubra as novidades da ZERO32.",
-    ctaLabel: "Ver coleção",
-    href: "#/colecao?novo=1",
+    ctaLabel: "Ver novidades",
+    href: "#/novidades",
     image:
       "https://media.base44.com/images/public/6b203f3e9dad1ccfc27c18c9/cdae9bf54f302d6309310fdf12d06092_generated_83bff45c.png",
     alt: "Editorial de moda urbana com camisetas, moletons e calças",
@@ -54,7 +57,7 @@ const HERO_SLIDES = [
     title: "Não siga tendências. Crie seu estilo.",
     subtitle: "Peças selecionadas para quem tem personalidade.",
     ctaLabel: "Descobrir produtos",
-    href: "#/colecao",
+    href: "#/novidades",
     image:
       "https://media.base44.com/images/public/6b203f3e9dad1ccfc27c18c9/94cfffaa7a82739698e78d00ed15d486_generated_7390080e.png",
     alt: "Fotografia streetwear noturna com iluminação ciano",
@@ -219,6 +222,7 @@ const PRODUCTS = [
 
 const STATUS_LABEL = {
   aguardando_confirmacao: "Aguardando confirmação",
+  pago: "Pago",
   confirmado: "Confirmado",
   em_preparacao: "Em preparação",
   disponivel_retirada: "Disponível para retirada",
@@ -303,6 +307,16 @@ function whatsappLink(message) {
   return "https://wa.me/" + STORE.whatsapp + "?text=" + encodeURIComponent(message);
 }
 
+function pixPayload(amount) {
+  return (
+    "00020126330014BR.GOV.BCB.PIX0114" +
+    STORE.pixKey +
+    "5204000053039865406" +
+    Number(amount || 0).toFixed(2) +
+    "5802BR5913ZERO32 MURIAE6009MURIAE-MG62070503***6304ABCD"
+  );
+}
+
 /* ------------------------------------------------------------------ estado */
 
 let cart = read(CART_KEY, []);
@@ -314,6 +328,7 @@ const ui = {
   heroTimer: null,
   cardSize: {},
   catalog: { cat: "todas", q: "", sort: "relevancia", novo: false, promo: false },
+  news: { cat: "todas", sort: "recentes", all: false },
   product: { slug: null, size: "", color: "", qty: 1 },
 };
 
@@ -330,6 +345,334 @@ function toast(message, type) {
     node.classList.add("leaving");
     window.setTimeout(() => node.remove(), 260);
   }, 3200);
+}
+
+/* ==================================================================
+   EFEITOS VISUAIS / ASTHERIC
+   ================================================================== */
+
+function initCursorFX() {
+  if (window.matchMedia("(hover: none)").matches) return;
+
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring-fx";
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot-fx";
+  const glow = document.createElement("div");
+  glow.className = "cursor-glow-fx";
+  document.body.append(glow, ring, dot);
+
+  let mx = window.innerWidth / 2;
+  let my = window.innerHeight / 2;
+  let rx = mx;
+  let ry = my;
+  let gx = mx;
+  let gy = my;
+  let lastX = mx;
+  let lastY = my;
+  let speed = 0;
+
+  document.addEventListener("mousemove", (e) => {
+    mx = e.clientX;
+    my = e.clientY;
+    speed = Math.hypot(mx - lastX, my - lastY);
+    lastX = mx;
+    lastY = my;
+
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+
+    if (speed > 8 && Math.random() > 0.35) {
+      spawnTrailParticle(mx, my, speed);
+    }
+  });
+
+  function loop() {
+    rx += (mx - rx) * 0.18;
+    ry += (my - ry) * 0.18;
+    gx += (mx - gx) * 0.08;
+    gy += (my - gy) * 0.08;
+    ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+    speed *= 0.9;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  const hoverables =
+    "a, button, .product-card, .category-card, .size-btn, .color-btn, .chip, .card-media, .hero-dot, .icon-btn, input, select, textarea, .radio-option, .brand";
+
+  document.addEventListener("mouseover", (e) => {
+    if (e.target.closest(hoverables)) ring.classList.add("is-hover");
+  });
+  document.addEventListener("mouseout", (e) => {
+    if (e.target.closest(hoverables)) ring.classList.remove("is-hover");
+  });
+  document.addEventListener("mousedown", () => ring.classList.add("is-down"));
+  document.addEventListener("mouseup", () => ring.classList.remove("is-down"));
+
+  document.addEventListener("click", (e) => {
+    spawnClickWave(e.clientX, e.clientY);
+  });
+}
+
+function spawnTrailParticle(x, y, speed) {
+  const p = document.createElement("span");
+  p.className = "trail-particle";
+  const size = Math.min(9, 3 + speed * 0.15);
+  p.style.width = size + "px";
+  p.style.height = size + "px";
+  p.style.left = x + "px";
+  p.style.top = y + "px";
+  const dx = (Math.random() - 0.5) * 28;
+  const dy = (Math.random() - 0.5) * 28;
+  p.style.setProperty("--tx", dx + "px");
+  p.style.setProperty("--ty", dy + "px");
+  document.body.appendChild(p);
+  window.setTimeout(() => p.remove(), 700);
+}
+
+function spawnClickWave(x, y) {
+  const wave = document.createElement("span");
+  wave.className = "click-wave";
+  wave.style.left = x + "px";
+  wave.style.top = y + "px";
+  document.body.appendChild(wave);
+  window.setTimeout(() => wave.remove(), 700);
+}
+
+function initBackgroundParticles() {
+  const canvas = document.createElement("canvas");
+  canvas.id = "bgParticles";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.prepend(canvas);
+
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth * dpr;
+    h = canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + "px";
+    canvas.style.height = window.innerHeight + "px";
+    const count = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: (Math.random() * 1.4 + 0.4) * dpr,
+      vx: (Math.random() - 0.5) * 0.18 * dpr,
+      vy: (Math.random() - 0.5) * 0.18 * dpr,
+      a: Math.random() * 0.45 + 0.08,
+      pulse: Math.random() * Math.PI * 2,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.pulse += 0.015;
+      if (p.x < 0) p.x = w;
+      if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h;
+      if (p.y > h) p.y = 0;
+
+      const alpha = p.a * (0.6 + 0.4 * Math.sin(p.pulse));
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(1, 255, 255, ${alpha})`;
+      ctx.shadowBlur = 12 * dpr;
+      ctx.shadowColor = "rgba(1, 255, 255, 0.85)";
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+  draw();
+}
+
+function initScanlines() {
+  const layer = document.createElement("div");
+  layer.className = "scanlines-fx";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+}
+
+function initScrollProgress() {
+  const bar = $("#scrollProgress");
+  if (!bar) return;
+  const update = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+    bar.style.transform = "scaleX(" + pct / 100 + ")";
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+function initReveal() {
+  const items = $$(".reveal");
+  if (!items.length) return;
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+  items.forEach((el) => io.observe(el));
+}
+
+function refreshReveal() {
+  const items = $$(".reveal:not(.is-visible)");
+  if (!items.length) return;
+  if (!("IntersectionObserver" in window)) {
+    items.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+  items.forEach((el) => io.observe(el));
+}
+
+/* Header sempre visível ao rolar (apenas encolhe/escurece) */
+function initHeaderShrink() {
+  const header = $("#siteHeader");
+  if (!header) return;
+  window.addEventListener(
+    "scroll",
+    () => {
+      const y = window.scrollY;
+      header.classList.toggle("is-scrolled", y > 12);
+      header.classList.toggle("is-compact", y > 120);
+      header.classList.remove("is-hidden");
+    },
+    { passive: true }
+  );
+}
+
+function initHeroParallax() {
+  const hero = $("#hero");
+  if (!hero) return;
+  if (window.matchMedia("(hover: none)").matches) return;
+  hero.addEventListener("mousemove", (e) => {
+    const rect = hero.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const active = $(".hero-slide.is-active img");
+    if (active) {
+      active.style.setProperty("--px", (x * -14).toFixed(2) + "px");
+      active.style.setProperty("--py", (y * -10).toFixed(2) + "px");
+    }
+    const content = $("#heroContent");
+    if (content) {
+      content.style.setProperty("--cx", (x * 8).toFixed(2) + "px");
+      content.style.setProperty("--cy", (y * 6).toFixed(2) + "px");
+    }
+  });
+  hero.addEventListener("mouseleave", () => {
+    const active = $(".hero-slide.is-active img");
+    if (active) {
+      active.style.setProperty("--px", "0px");
+      active.style.setProperty("--py", "0px");
+    }
+    const content = $("#heroContent");
+    if (content) {
+      content.style.setProperty("--cx", "0px");
+      content.style.setProperty("--cy", "0px");
+    }
+  });
+}
+
+function initCardTilt() {
+  if (window.matchMedia("(hover: none)").matches) return;
+  document.addEventListener("mousemove", (e) => {
+    const card = e.target.closest(".product-card");
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    card.style.setProperty("--rx", ((y - 0.5) * -9).toFixed(2) + "deg");
+    card.style.setProperty("--ry", ((x - 0.5) * 12).toFixed(2) + "deg");
+    card.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+    card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+  });
+  document.addEventListener("mouseout", (e) => {
+    const card = e.target.closest(".product-card");
+    if (card && !card.contains(e.relatedTarget)) {
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    }
+  });
+}
+
+function initButtonRipple() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".btn-cyan, .btn-outline, .card-add, .chip");
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    const size = Math.max(rect.width, rect.height) * 1.8;
+    ripple.style.width = ripple.style.height = size + "px";
+    ripple.style.left = e.clientX - rect.left - size / 2 + "px";
+    ripple.style.top = e.clientY - rect.top - size / 2 + "px";
+    btn.appendChild(ripple);
+    window.setTimeout(() => ripple.remove(), 650);
+  });
+}
+
+function pulseCartBadge() {
+  const badge = $("#cartCount");
+  if (!badge) return;
+  badge.classList.remove("is-pulse");
+  void badge.offsetWidth;
+  badge.classList.add("is-pulse");
+}
+
+function animateNumber(node, from, to, duration) {
+  if (!node) return;
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    node.textContent = String(Math.round(from + (to - from) * eased));
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function glitchHeroTitle() {
+  const title = $(".hero-title");
+  if (!title) return;
+  title.classList.remove("is-glitch");
+  void title.offsetWidth;
+  title.classList.add("is-glitch");
+  window.setTimeout(() => title.classList.remove("is-glitch"), 700);
 }
 
 /* ------------------------------------------------------------------ sacola */
@@ -349,7 +692,14 @@ function persistCart() {
 
 function syncBadge() {
   const badge = $("#cartCount");
-  if (badge) badge.textContent = String(cartCount());
+  if (!badge) return;
+  const prev = Number(badge.textContent) || 0;
+  const next = cartCount();
+  if (prev !== next) {
+    animateNumber(badge, prev, next, 320);
+  } else {
+    badge.textContent = String(next);
+  }
 }
 
 function addToCart(product, size, color, qty) {
@@ -381,6 +731,7 @@ function addToCart(product, size, color, qty) {
     cart.push(line);
   }
   persistCart();
+  pulseCartBadge();
   toast(product.name + " foi para a sacola.");
 }
 
@@ -573,6 +924,10 @@ function paintHeroContent(index) {
     '">' +
     esc(slide.ctaLabel) +
     "</a>";
+  content.classList.remove("is-anim");
+  void content.offsetWidth;
+  content.classList.add("is-anim");
+  glitchHeroTitle();
 }
 
 function goToSlide(index) {
@@ -621,6 +976,7 @@ function renderHome() {
         "</a>"
     ).join("");
   }
+  refreshReveal();
 }
 
 /* ---------------------------------------------------------------- catálogo */
@@ -701,6 +1057,91 @@ function renderCatalog() {
       renderCatalog();
     });
   }
+}
+
+/* ------------------------------------------------------------- novidades 032 */
+
+function newsProducts() {
+  const n = ui.news;
+  let list = PRODUCTS.filter((product) => {
+    if (!n.all && !product.isNew) return false;
+    if (n.cat !== "todas" && product.category !== n.cat) return false;
+    return true;
+  });
+
+  if (n.sort === "menor") list = list.slice().sort((a, b) => a.price - b.price);
+  if (n.sort === "maior") list = list.slice().sort((a, b) => b.price - a.price);
+  return list;
+}
+
+function renderNews() {
+  const banner = $("#dropBanner");
+  if (banner) {
+    const newest = PRODUCTS.find((p) => p.isNew) || PRODUCTS[0];
+    if (newest) {
+      banner.innerHTML =
+        '<div class="drop-banner"><div class="drop-card">' +
+        '<a class="drop-card-media" href="#/produto/' +
+        esc(newest.slug) +
+        '"><span class="badge cyan">Último drop</span><img src="' +
+        esc(newest.image) +
+        '" alt="' +
+        esc(newest.name) +
+        '"></a>' +
+        '<div class="drop-card-body">' +
+        '<p class="eyebrow">Chegou agora</p>' +
+        '<h2>' +
+        esc(newest.name) +
+        "</h2>" +
+        "<p>" +
+        esc(newest.description) +
+        "</p>" +
+        '<div class="drop-card-price">' +
+        brl(newest.price) +
+        "</div>" +
+        '<a class="btn-cyan" href="#/produto/' +
+        esc(newest.slug) +
+        '">Ver peça</a>' +
+        "</div></div></div>";
+    }
+  }
+
+  const chips = $("#newsChips");
+  if (chips) {
+    const items = [{ id: "todas", label: "Todas" }].concat(CATEGORIES);
+    chips.innerHTML = items
+      .map(
+        (cat) =>
+          '<button type="button" class="chip' +
+          (ui.news.cat === cat.id ? " is-active" : "") +
+          '" data-news-cat="' +
+          esc(cat.id) +
+          '">' +
+          esc(cat.label) +
+          "</button>"
+      )
+      .join("");
+  }
+
+  const toggleAll = $("#newsToggleAll");
+  if (toggleAll) {
+    toggleAll.classList.toggle("is-active", ui.news.all);
+    toggleAll.textContent = ui.news.all ? "Mostrando todas as peças" : "Ver todas as peças";
+  }
+
+  const sort = $("#newsSortSelect");
+  if (sort) sort.value = ui.news.sort;
+
+  const list = newsProducts();
+  const grid = $("#newsGrid");
+  if (grid) {
+    grid.innerHTML = list.length
+      ? list.map(productCard).join("")
+      : '<div class="empty">Nenhuma novidade nessa categoria por enquanto.</div>';
+  }
+
+  const counter = $("#newsCount");
+  if (counter) counter.textContent = list.length + (list.length === 1 ? " novidade" : " novidades");
 }
 
 /* ----------------------------------------------------------------- produto */
@@ -819,6 +1260,154 @@ function chatIcon() {
   );
 }
 
+/* ------------------------------------------------------------- modal produto */
+
+const pmState = { slug: null, size: "", color: "", qty: 1 };
+
+function openProductModal(slug) {
+  const product = productBySlug(slug);
+  const modal = $("#productModal");
+  const body = $("#pmBody");
+  if (!product || !modal || !body) return;
+
+  pmState.slug = slug;
+  pmState.size = product.sizes.length === 1 ? product.sizes[0] : "";
+  pmState.color = product.colors[0] || "";
+  pmState.qty = 1;
+
+  paintProductModal(product);
+  modal.hidden = false;
+  modal.classList.add("is-open");
+  document.body.classList.add("modal-open");
+  document.body.style.overflow = "hidden";
+
+  requestAnimationFrame(() => {
+    modal.classList.add("is-visible");
+  });
+}
+
+function closeProductModal() {
+  const modal = $("#productModal");
+  if (!modal) return;
+  modal.classList.remove("is-visible", "is-open");
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  document.body.style.overflow = "";
+  pmState.slug = null;
+  pmState.size = "";
+  pmState.color = "";
+  pmState.qty = 1;
+}
+
+function paintProductModal(product) {
+  const body = $("#pmBody");
+  if (!body) return;
+
+  const old = product.comparePrice
+    ? '<span class="pm-old">' + brl(product.comparePrice) + "</span>"
+    : "";
+  const badges = [];
+  if (product.isNew) badges.push('<span class="badge cyan">Novo</span>');
+  if (product.isPromo) badges.push('<span class="badge promo">Promo</span>');
+  if (product.stock <= 0) badges.push('<span class="badge">Esgotado</span>');
+
+  const sizes = product.sizes
+    .map(
+      (s) =>
+        '<button type="button" class="size-btn' +
+        (s === pmState.size ? " is-selected" : "") +
+        '" data-pm-size="' +
+        esc(s) +
+        '">' +
+        esc(s) +
+        "</button>"
+    )
+    .join("");
+  const colors = product.colors
+    .map(
+      (c) =>
+        '<button type="button" class="color-btn' +
+        (c === pmState.color ? " is-selected" : "") +
+        '" data-pm-color="' +
+        esc(c) +
+        '">' +
+        esc(c) +
+        "</button>"
+    )
+    .join("");
+
+  body.innerHTML =
+    '<div class="pm-media">' +
+    '<span class="pm-badges">' +
+    badges.join("") +
+    "</span>" +
+    '<img src="' +
+    esc(product.image) +
+    '" alt="' +
+    esc(product.name) +
+    '">' +
+    "</div>" +
+    '<div class="pm-info">' +
+    '<p class="pm-cat">' +
+    esc(categoryLabel(product.category)) +
+    "</p>" +
+    '<h2 class="pm-title" id="pmTitle">' +
+    esc(product.name) +
+    "</h2>" +
+    '<div class="pm-prices"><span class="pm-price">' +
+    brl(product.price) +
+    "</span>" +
+    old +
+    "</div>" +
+    '<p class="pm-installments">Em até 3x de ' +
+    brl(product.price / 3) +
+    " sem juros no cartão</p>" +
+    '<p class="pm-desc">' +
+    esc(product.description) +
+    "</p>" +
+    '<div class="pm-block"><div class="pm-label"><span>Tamanho</span><span class="value" id="pmSizeValue">' +
+    (pmState.size ? esc(pmState.size) : "Selecione") +
+    "</span></div>" +
+    '<div class="pm-sizes">' +
+    sizes +
+    "</div></div>" +
+    '<div class="pm-block"><div class="pm-label"><span>Cor</span><span class="value">' +
+    esc(pmState.color || "—") +
+    "</span></div>" +
+    '<div class="pm-colors">' +
+    colors +
+    "</div></div>" +
+    '<div class="pm-block"><div class="pm-label"><span>Quantidade</span></div>' +
+    '<div class="pm-qty-row"><div class="pm-qty">' +
+    '<button type="button" data-pm-qty="-1" aria-label="Diminuir">−</button>' +
+    "<span>" +
+    pmState.qty +
+    "</span>" +
+    '<button type="button" data-pm-qty="1" aria-label="Aumentar">+</button>' +
+    "</div>" +
+    '<span class="pm-stock' +
+    (product.stock <= 4 ? " low" : "") +
+    '">' +
+    esc(stockLabel(product.stock)) +
+    "</span></div></div>" +
+    '<div class="pm-actions">' +
+    '<button type="button" class="btn-cyan" id="pmAdd"' +
+    (product.stock <= 0 ? " disabled" : "") +
+    ">" +
+    (product.stock <= 0 ? "Esgotado" : "Adicionar à sacola") +
+    "</button>" +
+    '<a class="btn-outline" href="#/produto/' +
+    esc(product.slug) +
+    '" id="pmFull">Ver página completa</a>' +
+    "</div>" +
+    '<div class="pm-note"><div>' +
+    pinIcon() +
+    " Retirada na loja em Muriaé</div><div>" +
+    chatIcon() +
+    " Dúvida de tamanho no WhatsApp</div></div>" +
+    "</div>";
+}
+
 /* ---------------------------------------------------------------- carrinho */
 
 function emptyState(title, text, cta) {
@@ -908,6 +1497,68 @@ function renderCart() {
 
 /* ---------------------------------------------------------------- checkout */
 
+function paymentPanelHtml(method, total) {
+  if (method === "pix") {
+    const code = pixPayload(total);
+    const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=" + encodeURIComponent(code);
+    return (
+      '<div class="pay-panel" id="payPix">' +
+      '<div class="pix-box">' +
+      '<div class="pix-qr"><img src="' +
+      qrUrl +
+      '" alt="QR Code Pix"></div>' +
+      '<div class="pix-info">' +
+      '<strong>Pague com Pix</strong>' +
+      '<span class="muted small">Escaneie o QR Code ou use o copia e cola.</span>' +
+      '<div class="pix-code" id="pixCode">' +
+      esc(code) +
+      "</div>" +
+      '<button type="button" class="btn-outline sm pix-copy" id="copyPix">Copiar código Pix</button>' +
+      "</div></div></div>"
+    );
+  }
+
+  if (method === "cartao_credito" || method === "cartao_debito") {
+    const isCredit = method === "cartao_credito";
+    return (
+      '<div class="pay-panel" id="payCard">' +
+      '<div class="credit-card-preview">' +
+      '<div class="cc-top"><span class="cc-brand" id="ccBrand">ZERO32</span><span class="cc-chip"></span></div>' +
+      '<div class="cc-number" id="ccPreviewNumber">•••• •••• •••• ••••</div>' +
+      '<div class="cc-bottom">' +
+      '<div><span>Titular</span><strong id="ccPreviewName">SEU NOME</strong></div>' +
+      '<div><span>Validade</span><strong id="ccPreviewExp">MM/AA</strong></div>' +
+      "</div></div>" +
+      '<label class="field"><span>Número do cartão</span><input class="input" id="ccNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"></label>' +
+      '<label class="field"><span>Nome impresso no cartão</span><input class="input" id="ccName" maxlength="60" placeholder="Como está no cartão"></label>' +
+      '<div class="field-row">' +
+      '<label class="field"><span>Validade</span><input class="input" id="ccExp" maxlength="5" placeholder="MM/AA"></label>' +
+      '<label class="field"><span>CVV</span><input class="input" id="ccCvv" inputmode="numeric" maxlength="4" placeholder="123"></label>' +
+      "</div>" +
+      (isCredit
+        ? '<label class="field"><span>Parcelas</span><select class="input" id="ccInstallments">' +
+          '<option value="1">1x de ' +
+          brl(total) +
+          " sem juros</option>" +
+          '<option value="2">2x de ' +
+          brl(total / 2) +
+          " sem juros</option>" +
+          '<option value="3">3x de ' +
+          brl(total / 3) +
+          " sem juros</option>" +
+          "</select></label>"
+        : "") +
+      "</div>"
+    );
+  }
+
+  return (
+    '<div class="pay-panel" id="payCash">' +
+    '<p class="muted small" style="margin:0">O pagamento será realizado na retirada, na loja.</p>' +
+    "</div>"
+  );
+}
+
 function renderCheckout() {
   const root = $("#finalizarRoot");
   if (!root) return;
@@ -922,6 +1573,8 @@ function renderCheckout() {
       "</div></div>";
     return;
   }
+
+  const total = cartSubtotal();
 
   root.innerHTML =
     '<div class="checkout-grid">' +
@@ -945,14 +1598,15 @@ function renderCheckout() {
     "</div>" +
     '<div class="form-block"><h2>Pagamento</h2>' +
     '<div class="radio-list">' +
-    '<label class="radio-option is-checked"><input type="radio" name="payment" value="pix" checked><span><strong>Pix</strong><small>Chave enviada pelo WhatsApp após a confirmação.</small></span></label>' +
-    '<label class="radio-option"><input type="radio" name="payment" value="cartao_credito"><span><strong>Cartão de crédito</strong><small>Pago na loja ou por link.</small></span></label>' +
-    '<label class="radio-option"><input type="radio" name="payment" value="cartao_debito"><span><strong>Cartão de débito</strong><small>Pago na loja.</small></span></label>' +
+    '<label class="radio-option is-checked"><input type="radio" name="payment" value="pix" checked><span><strong>Pix</strong><small>QR Code gerado na hora.</small></span></label>' +
+    '<label class="radio-option"><input type="radio" name="payment" value="cartao_credito"><span><strong>Cartão de crédito</strong><small>Preencha os dados do cartão para simular.</small></span></label>' +
+    '<label class="radio-option"><input type="radio" name="payment" value="cartao_debito"><span><strong>Cartão de débito</strong><small>Pago na loja ou por link.</small></span></label>' +
     '<label class="radio-option"><input type="radio" name="payment" value="dinheiro"><span><strong>Dinheiro</strong><small>Na retirada.</small></span></label>' +
     "</div>" +
+    '<div id="paymentPanel"></div>' +
     '<label class="field" style="margin-top:16px"><span>Observações (opcional)</span><textarea class="input" id="coNotes" rows="2" maxlength="300" placeholder="Ex.: retiro no sábado pela manhã"></textarea></label>' +
     "</div>" +
-    '<button class="btn-cyan" type="submit" style="width:100%;margin-top:18px">Confirmar pedido</button>' +
+    '<button class="btn-cyan" type="submit" id="paySubmit" style="width:100%;margin-top:18px">Pagar e concluir</button>' +
     "</form>" +
     '<aside class="summary"><h2>Seu pedido</h2>' +
     cart
@@ -970,13 +1624,85 @@ function renderCheckout() {
       )
       .join("") +
     '<div class="sum-row total"><span>Total</span><span>' +
-    brl(cartSubtotal()) +
+    brl(total) +
     "</span></div>" +
-    '<p class="hint">Nenhuma cobrança é feita neste site. O pagamento é combinado com a loja.</p>' +
+    '<p class="hint">Pagamento simulado para demonstração. Nenhuma cobrança real é feita.</p>' +
     "</aside></div>";
 
   const form = $("#checkoutForm");
   const addressField = $("#coAddressField");
+  const paymentPanel = $("#paymentPanel");
+
+  function currentPayment() {
+    return form.querySelector('input[name="payment"]:checked').value;
+  }
+
+  function paintPaymentPanel() {
+    paymentPanel.innerHTML = paymentPanelHtml(currentPayment(), total);
+    bindPaymentPanel();
+  }
+
+  function bindPaymentPanel() {
+    const copyBtn = $("#copyPix");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        const code = $("#pixCode").textContent.trim();
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(code).then(() => toast("Código Pix copiado."));
+        } else {
+          toast("Copie o código Pix manualmente.");
+        }
+      });
+    }
+
+    const ccNumber = $("#ccNumber");
+    const ccName = $("#ccName");
+    const ccExp = $("#ccExp");
+    const ccCvv = $("#ccCvv");
+
+    if (ccNumber) {
+      ccNumber.addEventListener("input", () => {
+        const digits = ccNumber.value.replace(/\D/g, "").slice(0, 16);
+        ccNumber.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+        const preview = $("#ccPreviewNumber");
+        if (preview) {
+          const masked = (digits + "0000000000000000").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
+          preview.textContent = masked;
+        }
+        const brand = $("#ccBrand");
+        if (brand) {
+          if (/^4/.test(digits)) brand.textContent = "VISA";
+          else if (/^5[1-5]/.test(digits)) brand.textContent = "MASTERCARD";
+          else if (/^3[47]/.test(digits)) brand.textContent = "AMEX";
+          else if (/^6/.test(digits)) brand.textContent = "ELO";
+          else brand.textContent = "ZERO32";
+        }
+      });
+    }
+
+    if (ccName) {
+      ccName.addEventListener("input", () => {
+        const preview = $("#ccPreviewName");
+        if (preview) preview.textContent = (ccName.value || "SEU NOME").toUpperCase();
+      });
+    }
+
+    if (ccExp) {
+      ccExp.addEventListener("input", () => {
+        const digits = ccExp.value.replace(/\D/g, "").slice(0, 4);
+        ccExp.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+        const preview = $("#ccPreviewExp");
+        if (preview) preview.textContent = ccExp.value || "MM/AA";
+      });
+    }
+
+    if (ccCvv) {
+      ccCvv.addEventListener("input", () => {
+        ccCvv.value = ccCvv.value.replace(/\D/g, "").slice(0, 4);
+      });
+    }
+  }
+
   $$('input[name="delivery"]', form).forEach((input) => {
     input.addEventListener("change", () => {
       $$(".radio-option", form).forEach((option) => {
@@ -986,14 +1712,18 @@ function renderCheckout() {
       addressField.style.display = input.value === "entrega" && input.checked ? "block" : "none";
     });
   });
+
   $$('input[name="payment"]', form).forEach((input) => {
     input.addEventListener("change", () => {
       $$(".radio-option", form).forEach((option) => {
         const radio = option.querySelector('input[type="radio"]');
         option.classList.toggle("is-checked", radio.checked);
       });
+      paintPaymentPanel();
     });
   });
+
+  paintPaymentPanel();
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -1001,7 +1731,7 @@ function renderCheckout() {
     const phone = $("#coPhone").value.trim();
     const email = $("#coEmail").value.trim();
     const delivery = form.querySelector('input[name="delivery"]:checked').value;
-    const payment = form.querySelector('input[name="payment"]:checked').value;
+    const payment = currentPayment();
     const address = $("#coAddress").value.trim();
     const notes = $("#coNotes").value.trim();
 
@@ -1012,6 +1742,16 @@ function renderCheckout() {
     if (name.length < 3) error = "Informe seu nome completo.";
     else if (phone.replace(/\D/g, "").length < 10) error = "Informe um WhatsApp válido com DDD.";
     else if (delivery === "entrega" && address.length < 8) error = "Informe o endereço para entrega.";
+    else if (payment === "cartao_credito" || payment === "cartao_debito") {
+      const num = ($("#ccNumber") ? $("#ccNumber").value : "").replace(/\D/g, "");
+      const holder = ($("#ccName") ? $("#ccName").value : "").trim();
+      const exp = ($("#ccExp") ? $("#ccExp").value : "").trim();
+      const cvv = ($("#ccCvv") ? $("#ccCvv").value : "").trim();
+      if (num.length < 16) error = "Informe o número completo do cartão (16 dígitos).";
+      else if (holder.length < 3) error = "Informe o nome impresso no cartão.";
+      else if (!/^\d{2}\/\d{2}$/.test(exp)) error = "Informe a validade no formato MM/AA.";
+      else if (cvv.length < 3) error = "Informe o CVV do cartão.";
+    }
 
     if (error) {
       const box = document.createElement("p");
@@ -1044,7 +1784,7 @@ function renderCheckout() {
       subtotal: cartSubtotal(),
       shipping_fee: 0,
       total: cartSubtotal(),
-      status: "aguardando_confirmacao",
+      status: "pago",
     };
 
     orders = [order].concat(orders);
@@ -1053,22 +1793,27 @@ function renderCheckout() {
     persistCart();
 
     root.innerHTML =
-      '<div class="checkout-grid"><div class="form-block" style="max-width:640px">' +
+      '<div class="checkout-grid"><div class="form-block" style="max-width:680px">' +
+      '<div class="pay-success"><h3>Pagamento concluído</h3><p class="muted small" style="margin:0">Pedido confirmado e registrado com sucesso.</p></div>' +
       '<p class="eyebrow">Pedido registrado</p>' +
       '<h2 class="display sm" style="margin-bottom:12px">Pedido ' +
       esc(order.order_number) +
       "</h2>" +
-      '<p class="muted">Recebemos seus dados. O status inicial é <strong>' +
+      '<p class="muted">Status: <strong>' +
       esc(STATUS_LABEL[order.status]) +
-      "</strong>. Envie o resumo pelo WhatsApp para a loja confirmar estoque, frete e pagamento.</p>" +
+      "</strong> · Pagamento: <strong>" +
+      esc(PAYMENT_LABEL[order.payment_method]) +
+      "</strong> · Total: <strong>" +
+      brl(order.total) +
+      "</strong>.</p>" +
       '<div class="pd-actions" style="margin-top:20px">' +
       '<a class="btn-cyan" href="' +
       esc(whatsappLink(orderMessage(order))) +
-      '" target="_blank" rel="noreferrer">Enviar pedido no WhatsApp</a>' +
+      '" target="_blank" rel="noreferrer">Enviar resumo no WhatsApp</a>' +
       '<a class="btn-outline" href="#/pedidos">Ver meus pedidos</a>' +
       "</div></div></div>";
 
-    toast("Pedido " + order.order_number + " registrado.");
+    toast("Pagamento concluído e pedido " + order.order_number + " registrado.");
   });
 }
 
@@ -1181,6 +1926,7 @@ function setActiveNav(route) {
   const { path, params } = route;
   let key = "home";
   if (path.indexOf("/colecao") === 0) key = params.get("novo") === "1" ? "novidades" : "colecao";
+  else if (path.indexOf("/novidades") === 0) key = "novidades";
   else if (path.indexOf("/sobre") === 0) key = "sobre";
   else if (path.indexOf("/contato") === 0) key = "contato";
   else if (path.indexOf("/pedidos") === 0) key = "pedidos";
@@ -1195,6 +1941,7 @@ function setActiveNav(route) {
 const TITLES = {
   home: "ZERO32 — Streetwear em Muriaé",
   colecao: "Coleção — ZERO32",
+  novidades: "Novidades 032 — ZERO32",
   produto: "Produto — ZERO32",
   carrinho: "Sacola — ZERO32",
   finalizar: "Finalizar pedido — ZERO32",
@@ -1203,12 +1950,35 @@ const TITLES = {
   contato: "Contato — ZERO32",
 };
 
+function scrollToTop(smooth) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({
+    top: 0,
+    left: 0,
+    behavior: smooth && !reduce ? "smooth" : "auto",
+  });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+function goHomeAndTop(smooth) {
+  closeProductModal();
+  closeOverlays();
+  const alreadyHome = location.hash === "" || location.hash === "#/" || location.hash === "#";
+  if (!alreadyHome) {
+    location.hash = "#/";
+  }
+  window.setTimeout(() => scrollToTop(smooth), alreadyHome ? 0 : 60);
+}
+
 function route() {
+  closeProductModal();
   const parsed = parseRoute();
   const segments = parsed.path.split("/").filter(Boolean);
   let page = "home";
 
   if (segments[0] === "produto" && segments[1]) page = "produto";
+  else if (segments[0] === "novidades") page = "novidades";
   else if (["colecao", "carrinho", "finalizar", "pedidos", "sobre", "contato"].indexOf(segments[0]) !== -1) {
     page = segments[0];
   }
@@ -1228,12 +1998,17 @@ function route() {
     c.promo = parsed.params.get("promo") === "1";
     renderCatalog();
   }
+  if (page === "novidades") {
+    ui.news.cat = parsed.params.get("cat") || "todas";
+    renderNews();
+  }
   if (page === "produto") renderProduct(segments[1]);
   if (page === "carrinho") renderCart();
   if (page === "finalizar") renderCheckout();
   if (page === "pedidos") renderOrders();
 
-  window.scrollTo({ top: 0, behavior: "auto" });
+  scrollToTop(false);
+  refreshReveal();
 }
 
 /* ------------------------------------------------------------------ overlay */
@@ -1312,6 +2087,11 @@ function fillStoreInfo() {
     if (node) node.href = whatsHref;
   });
 
+  /* Atualiza links de WhatsApp nas redes sociais */
+  $$('a.social-link[href*="wa.me"]').forEach((link) => {
+    link.href = "https://wa.me/" + STORE.whatsapp;
+  });
+
   ["#visitMaps", "#contactMaps"].forEach((selector) => {
     const node = $(selector);
     if (node) node.href = STORE.mapsUrl;
@@ -1338,6 +2118,7 @@ function fillStoreInfo() {
 
   const manifesto = $("#manifestoImg");
   if (manifesto) manifesto.src = EDITORIAL_IMAGE;
+
   const about = $("#aboutImg");
   if (about) about.src = STORE_PHOTO_URL;
 }
@@ -1345,8 +2126,79 @@ function fillStoreInfo() {
 /* ------------------------------------------------------------------ eventos */
 
 function bindEvents() {
-  // sacola e favoritos (delegação global)
+  /* Logo volta ao início + topo */
+  $$(".brand").forEach((brand) => {
+    brand.addEventListener("click", (event) => {
+      event.preventDefault();
+      goHomeAndTop(true);
+    });
+  });
+
   document.addEventListener("click", (event) => {
+    /* ---- modal de produto: abrir ao clicar no card ---- */
+    const cardLink = event.target.closest(".card-media, .card-name a");
+    if (cardLink) {
+      const href = cardLink.getAttribute("href") || "";
+      const match = href.match(/#\/produto\/(.+)$/);
+      if (match) {
+        event.preventDefault();
+        openProductModal(decodeURIComponent(match[1]));
+        return;
+      }
+    }
+
+    /* ---- modal de produto: fechar ---- */
+    if (event.target.closest("#pmClose") || event.target.closest("#pmOverlay")) {
+      closeProductModal();
+      return;
+    }
+
+    /* ---- modal de produto: tamanho ---- */
+    const pmSize = event.target.closest("[data-pm-size]");
+    if (pmSize) {
+      pmState.size = pmSize.dataset.pmSize;
+      $$("[data-pm-size]").forEach((btn) =>
+        btn.classList.toggle("is-selected", btn === pmSize)
+      );
+      const val = $("#pmSizeValue");
+      if (val) val.textContent = pmState.size;
+      return;
+    }
+
+    /* ---- modal de produto: cor ---- */
+    const pmColor = event.target.closest("[data-pm-color]");
+    if (pmColor) {
+      pmState.color = pmColor.dataset.pmColor;
+      $$("[data-pm-color]").forEach((btn) =>
+        btn.classList.toggle("is-selected", btn === pmColor)
+      );
+      return;
+    }
+
+    /* ---- modal de produto: quantidade ---- */
+    const pmQty = event.target.closest("[data-pm-qty]");
+    if (pmQty) {
+      const delta = Number(pmQty.dataset.pmQty);
+      pmState.qty = Math.max(1, Math.min(pmState.qty + delta, 20));
+      const holder = $(".pm-qty span");
+      if (holder) holder.textContent = String(pmState.qty);
+      return;
+    }
+
+    /* ---- modal de produto: adicionar à sacola ---- */
+    if (event.target.closest("#pmAdd")) {
+      const product = productBySlug(pmState.slug);
+      addToCart(product, pmState.size, pmState.color, pmState.qty);
+      return;
+    }
+
+    /* ---- modal de produto: ir para página completa ---- */
+    if (event.target.closest("#pmFull")) {
+      closeProductModal();
+      return;
+    }
+
+    /* ---- cards: seleção de tamanho ---- */
     const sizeBtn = event.target.closest("[data-size]");
     if (sizeBtn) {
       const id = sizeBtn.dataset.product;
@@ -1356,6 +2208,7 @@ function bindEvents() {
       return;
     }
 
+    /* ---- cards: adicionar à sacola ---- */
     const addBtn = event.target.closest("[data-add]");
     if (addBtn) {
       const product = PRODUCTS.find((p) => p.id === addBtn.dataset.add);
@@ -1363,6 +2216,7 @@ function bindEvents() {
       return;
     }
 
+    /* ---- favoritos ---- */
     const favBtn = event.target.closest("[data-fav]");
     if (favBtn) {
       const id = favBtn.dataset.fav;
@@ -1372,6 +2226,7 @@ function bindEvents() {
       return;
     }
 
+    /* ---- carrinho ---- */
     const lineMinus = event.target.closest("[data-line-minus]");
     if (lineMinus) {
       const key = lineMinus.dataset.lineMinus;
@@ -1392,7 +2247,7 @@ function bindEvents() {
       return;
     }
 
-    // página de produto
+    /* ---- página de produto ---- */
     const pdSize = event.target.closest("[data-pd-size]");
     if (pdSize) {
       ui.product.size = pdSize.dataset.pdSize;
@@ -1421,7 +2276,7 @@ function bindEvents() {
       return;
     }
 
-    // filtros do catálogo
+    /* ---- filtros do catálogo ---- */
     const chip = event.target.closest("[data-cat]");
     if (chip) {
       ui.catalog.cat = chip.dataset.cat;
@@ -1430,7 +2285,21 @@ function bindEvents() {
       return;
     }
 
-    // carrossel
+    /* ---- filtros de novidades ---- */
+    const newsChip = event.target.closest("[data-news-cat]");
+    if (newsChip) {
+      ui.news.cat = newsChip.dataset.newsCat;
+      renderNews();
+      return;
+    }
+    const newsToggleAll = event.target.closest("#newsToggleAll");
+    if (newsToggleAll) {
+      ui.news.all = !ui.news.all;
+      renderNews();
+      return;
+    }
+
+    /* ---- carrossel ---- */
     const dot = event.target.closest("[data-slide]");
     if (dot) {
       goToSlide(Number(dot.dataset.slide));
@@ -1491,7 +2360,15 @@ function bindEvents() {
     });
   }
 
-  // busca
+  const newsSort = $("#newsSortSelect");
+  if (newsSort) {
+    newsSort.addEventListener("change", () => {
+      ui.news.sort = newsSort.value;
+      renderNews();
+    });
+  }
+
+  /* ---- busca ---- */
   const searchToggle = $("#searchToggle");
   const searchPanel = $("#searchPanel");
   const searchInput = $("#searchInput");
@@ -1518,11 +2395,14 @@ function bindEvents() {
       location.hash = "#/colecao?q=" + encodeURIComponent(term);
     });
   }
+
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeOverlays();
+    if (event.key === "Escape") {
+      closeOverlays();
+      closeProductModal();
+    }
   });
 
-  // menu do celular
   const menuToggle = $("#menuToggle");
   const mobileMenu = $("#mobileMenu");
   if (menuToggle && mobileMenu) {
@@ -1534,7 +2414,6 @@ function bindEvents() {
   }
   $$("#mobileMenu a").forEach((link) => link.addEventListener("click", closeOverlays));
 
-  // formulário de contato
   const contactForm = $("#contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", (event) => {
@@ -1558,10 +2437,9 @@ function bindEvents() {
     });
   }
 
-  // header
   window.addEventListener("scroll", () => {
     const header = $("#siteHeader");
-    if (header) header.classList.toggle("is-scrolled", window.scrollY > 400);
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 12);
   });
 }
 
@@ -1573,6 +2451,15 @@ function init() {
   renderMarquee();
   bindEvents();
   syncBadge();
+  initCursorFX();
+  initBackgroundParticles();
+  initScanlines();
+  initScrollProgress();
+  initReveal();
+  initHeaderShrink();
+  initHeroParallax();
+  initCardTilt();
+  initButtonRipple();
   route();
   window.addEventListener("hashchange", route);
 }

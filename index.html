@@ -6,6 +6,7 @@
 <title>ZERO32 — Streetwear em Muriaé</title>
 <meta name="description" content="ZERO32 é streetwear feito para a rua. Camisetas oversized, moletons, calças cargo e jaquetas em Muriaé, Minas Gerais.">
 <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="https://media.base44.com/images/public/user_6b1705c23a0eefa5e783354e/c3d1967a2f3778d135c2ac3093abf893_image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,9 +14,12 @@
 </head>
 <body>
 
+<!-- Barra de progresso de leitura -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
 <header class="site-header" id="siteHeader">
   <div class="header-inner">
-    <a href="#/" class="brand" data-nav="home" aria-label="ZERO32 — página inicial">
+    <a href="#/" class="brand" data-nav="home" aria-label="ZERO32 — voltar ao início">
       <span class="brand-word">ZERO<span class="brand-accent">32</span></span>
       <img class="brand-mark" id="brandMark" alt="Símbolo ZERO32">
     </a>
@@ -23,7 +27,7 @@
     <nav class="main-nav" aria-label="Navegação principal">
       <a href="#/" data-nav="home">Início</a>
       <a href="#/colecao" data-nav="colecao">Coleção</a>
-      <a href="#/colecao?novo=1" data-nav="novidades">Novidades</a>
+      <a href="#/novidades" data-nav="novidades">Novidades</a>
       <a href="#/sobre" data-nav="sobre">Sobre</a>
       <a href="#/contato" data-nav="contato">Contato</a>
     </nav>
@@ -61,7 +65,7 @@
   <nav aria-label="Menu do celular">
     <a href="#/" data-nav="home">Início</a>
     <a href="#/colecao" data-nav="colecao">Coleção</a>
-    <a href="#/colecao?novo=1" data-nav="novidades">Novidades</a>
+    <a href="#/novidades" data-nav="novidades">Novidades</a>
     <a href="#/sobre" data-nav="sobre">Sobre a ZERO32</a>
     <a href="#/contato" data-nav="contato">Contato</a>
     <a href="#/carrinho" data-nav="carrinho">Sacola</a>
@@ -74,7 +78,7 @@
 
   <!-- HOME -->
   <section class="page" data-page="home">
-    <div class="hero">
+    <div class="hero" id="hero">
       <div class="hero-slides" id="heroSlides"></div>
       <button class="hero-arrow hero-prev" id="heroPrev" aria-label="Slide anterior">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg>
@@ -89,7 +93,7 @@
       <div class="marquee-track" id="marqueeTrack"></div>
     </div>
 
-    <section class="section">
+    <section class="section reveal">
       <div class="section-head">
         <div>
           <p class="eyebrow">Selecionados</p>
@@ -100,7 +104,7 @@
       <div class="product-grid" id="featuredGrid"></div>
     </section>
 
-    <section class="section">
+    <section class="section reveal">
       <div class="section-head">
         <div>
           <p class="eyebrow">Do básico ao destaque</p>
@@ -110,9 +114,9 @@
       <div class="category-grid" id="categoryGrid"></div>
     </section>
 
-    <section class="section manifesto">
+    <section class="section manifesto reveal">
       <div class="manifesto-media">
-        <img id="manifestoImg" alt="Editorial ZERO32 em cenário urbano">
+        <img id="manifestoImg" alt="Fachada da loja ZERO32 em Muriaé">
       </div>
       <div class="manifesto-text">
         <p class="eyebrow">Manifesto</p>
@@ -123,7 +127,7 @@
       </div>
     </section>
 
-    <section class="visit-band">
+    <section class="visit-band reveal">
       <div>
         <p class="eyebrow">Visite a loja</p>
         <h2 class="display">Prove antes de levar.</h2>
@@ -139,7 +143,7 @@
   <!-- COLEÇÃO -->
   <section class="page" data-page="colecao">
     <div class="page-head">
-      <p class="eyebrow">Catálogo</p>
+      <p class="eyebrow">Catálogo completo</p>
       <h1 class="display">Coleção ZERO32</h1>
       <p class="muted">Camisetas, moletons, calças e acessórios para montar o seu look.</p>
     </div>
@@ -166,6 +170,35 @@
     <div class="product-grid" id="catalogGrid"></div>
   </section>
 
+  <!-- NOVIDADES 032 -->
+  <section class="page" data-page="novidades">
+    <div class="page-head">
+      <p class="eyebrow">Lançamentos</p>
+      <h1 class="display">Novidades <span class="title-accent">032</span></h1>
+      <p class="muted">Drops recentes e peças recém-chegadas na ZERO32.</p>
+    </div>
+
+    <div class="drop-banner" id="dropBanner"></div>
+
+    <div class="catalog-tools">
+      <div class="chips" id="newsChips"></div>
+      <div class="catalog-controls">
+        <button type="button" class="chip is-active" id="newsToggleAll">Ver todas as peças</button>
+        <label class="field-inline">
+          <span class="sr-only">Ordenar novidades</span>
+          <select id="newsSortSelect" class="input">
+            <option value="recentes">Mais recentes</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="catalog-meta"><span id="newsCount"></span></div>
+    <div class="product-grid" id="newsGrid"></div>
+  </section>
+
   <!-- PRODUTO -->
   <section class="page" data-page="produto">
     <div id="produtoRoot"></div>
@@ -180,7 +213,7 @@
     <div id="carrinhoRoot"></div>
   </section>
 
-  <!-- FINALIZAR -->
+  <!-- FINALIZAR / PAGAMENTO -->
   <section class="page" data-page="finalizar">
     <div class="page-head">
       <p class="eyebrow">Checkout</p>
@@ -206,7 +239,7 @@
       <h1 class="display">Sobre a ZERO32</h1>
     </div>
     <div class="about-grid">
-      <div class="about-media"><img id="aboutImg" alt="Fachada da loja ZERO32 em Muriaé"></div>
+      <div class="about-media"><img id="aboutImg" alt="Interior da loja ZERO32 em Muriaé"></div>
       <div class="about-text">
         <h2 class="display sm">Streetwear de Muriaé</h2>
         <p class="muted">A ZERO32 é uma loja de streetwear em Muriaé, Minas Gerais. Trabalhamos com peças de modelagem ampla, tecidos resistentes e uma paleta que passa pelo preto, cinza e branco.</p>
@@ -218,6 +251,22 @@
           <li>Em dúvida, chame no WhatsApp que a gente ajuda na medida.</li>
         </ul>
         <a class="btn-cyan" id="aboutWhats" target="_blank" rel="noreferrer">Tirar dúvida no WhatsApp</a>
+
+        <!-- Redes sociais na página Sobre -->
+        <div class="social-links social-links--about" aria-label="Redes sociais da ZERO32">
+          <a class="social-link" href="https://wa.me/5532998653667" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.35.09 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.26-1.64a11.94 11.94 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.35 11.95-11.93a11.86 11.86 0 0 0-3.47-8.42ZM12.04 21.8h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.97.99-3.62-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.45-9.9 9.92-9.9a9.85 9.85 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c-.01 5.46-4.46 9.87-9.91 9.87Zm5.44-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.2 5.07 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+            <span>WhatsApp</span>
+          </a>
+          <a class="social-link" href="https://www.instagram.com/zero32forman/" target="_blank" rel="noreferrer" aria-label="Instagram @zero32forman">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.43-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.87 5.87 0 0 0-2.12 1.39A5.87 5.87 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91a5.87 5.87 0 0 0 1.39 2.12 5.87 5.87 0 0 0 2.12 1.39c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.87 5.87 0 0 0 2.12-1.39 5.87 5.87 0 0 0 1.39-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.87 5.87 0 0 0-1.39-2.12A5.87 5.87 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.4-10.4a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44Z"/></svg>
+            <span>@zero32forman</span>
+          </a>
+          <a class="social-link" href="https://www.facebook.com/zero32forman" target="_blank" rel="noreferrer" aria-label="Facebook zero32forman">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.67 0H1.33C.6 0 0 .6 0 1.33v21.34C0 23.4.6 24 1.33 24h11.5v-9.34H9.7v-3.63h3.13V8.43c0-3.1 1.9-4.79 4.66-4.79 1.32 0 2.46.1 2.79.14v3.23h-1.9c-1.5 0-1.79.71-1.79 1.75v2.29h3.58l-.47 3.63h-3.11V24h6.08C23.4 24 24 23.4 24 22.67V1.33C24 .6 23.4 0 22.67 0Z"/></svg>
+            <span>zero32forman</span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -259,16 +308,35 @@
   <div class="footer-inner">
     <div>
       <div class="footer-brand">
-        <span class="brand-word">ZERO<span class="brand-accent">32</span></span>
-        <img class="brand-mark" id="footerMark" alt="Símbolo ZERO32">
+        <a href="#/" class="brand" data-nav="home" aria-label="ZERO32 — voltar ao início">
+          <span class="brand-word">ZERO<span class="brand-accent">32</span></span>
+          <img class="brand-mark" id="footerMark" alt="Símbolo ZERO32">
+        </a>
       </div>
       <p class="muted small">Streetwear feito para a rua. Peças selecionadas para quem constrói o próprio estilo, aqui em Muriaé e região.</p>
       <a class="btn-outline sm" id="footerWhats" target="_blank" rel="noreferrer">Falar no WhatsApp</a>
+
+      <!-- Redes sociais no rodapé -->
+      <div class="social-links" aria-label="Redes sociais da ZERO32">
+        <a class="social-link" href="https://wa.me/5532998653667" target="_blank" rel="noreferrer" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.04 0C5.46 0 .1 5.35.09 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.26-1.64a11.94 11.94 0 0 0 5.77 1.47h.01c6.58 0 11.94-5.35 11.95-11.93a11.86 11.86 0 0 0-3.47-8.42ZM12.04 21.8h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.72.97.99-3.62-.24-.37a9.86 9.86 0 0 1-1.52-5.26c0-5.46 4.45-9.9 9.92-9.9a9.85 9.85 0 0 1 7 2.9 9.82 9.82 0 0 1 2.9 7c-.01 5.46-4.46 9.87-9.91 9.87Zm5.44-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.09 3.2 5.07 4.49.71.3 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35Z"/></svg>
+          <span>WhatsApp</span>
+        </a>
+        <a class="social-link" href="https://www.instagram.com/zero32forman/" target="_blank" rel="noreferrer" aria-label="Instagram @zero32forman">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.43-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07Zm0-2.16C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.87 5.87 0 0 0-2.12 1.39A5.87 5.87 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91a5.87 5.87 0 0 0 1.39 2.12 5.87 5.87 0 0 0 2.12 1.39c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.87 5.87 0 0 0 2.12-1.39 5.87 5.87 0 0 0 1.39-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.87 5.87 0 0 0-1.39-2.12A5.87 5.87 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0Zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84Zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4Zm6.4-10.4a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44Z"/></svg>
+          <span>@zero32forman</span>
+        </a>
+        <a class="social-link" href="https://www.facebook.com/zero32forman" target="_blank" rel="noreferrer" aria-label="Facebook zero32forman">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.67 0H1.33C.6 0 0 .6 0 1.33v21.34C0 23.4.6 24 1.33 24h11.5v-9.34H9.7v-3.63h3.13V8.43c0-3.1 1.9-4.79 4.66-4.79 1.32 0 2.46.1 2.79.14v3.23h-1.9c-1.5 0-1.79.71-1.79 1.75v2.29h3.58l-.47 3.63h-3.11V24h6.08C23.4 24 24 23.4 24 22.67V1.33C24 .6 23.4 0 22.67 0Z"/></svg>
+          <span>zero32forman</span>
+        </a>
+      </div>
     </div>
     <nav class="footer-nav" aria-label="Navegação do rodapé">
       <span class="footer-title">Navegar</span>
       <a href="#/" data-nav="home">Início</a>
       <a href="#/colecao" data-nav="colecao">Coleção</a>
+      <a href="#/novidades" data-nav="novidades">Novidades</a>
       <a href="#/sobre" data-nav="sobre">Sobre a ZERO32</a>
       <a href="#/contato" data-nav="contato">Contato</a>
       <a href="#/pedidos" data-nav="pedidos">Meus pedidos</a>
@@ -284,6 +352,15 @@
     <span>Preços e estoques demonstrativos</span>
   </div>
 </footer>
+
+<!-- MODAL DE PRODUTO -->
+<div class="product-modal" id="productModal" hidden>
+  <div class="pm-overlay" id="pmOverlay"></div>
+  <div class="pm-dialog" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button class="pm-close" id="pmClose" aria-label="Fechar detalhes do produto">×</button>
+    <div class="pm-body" id="pmBody"></div>
+  </div>
+</div>
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
 
